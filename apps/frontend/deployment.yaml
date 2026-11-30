@@ -70,7 +70,7 @@ spec:
             - name: nginx-run
               mountPath: /var/run
             - name: nginx-lib
-              mountPath: /var/lib/nginx
+              mountPath: /var/lib/nginx/tmp
             - name: nginx-log
               mountPath: /var/log/nginx
             - name: nginx-tmp

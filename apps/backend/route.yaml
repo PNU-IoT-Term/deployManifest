@@ -1,13 +1,17 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: backend
+  # Renamed from "backend" to "backend-api" so Argo CD (prune: true) recreates
+  # the Route cleanly instead of failing on OpenShift's immutable spec.host field.
+  name: backend-api
   namespace: team5
   labels:
     app: backend
     app.kubernetes.io/name: backend
     app.kubernetes.io/part-of: pnu-iot-term
 spec:
+  host: frontend-team5.apps.rosa.inst3-rosa.8kej.p3.openshiftapps.com
+  path: /api
   to:
     kind: Service
     name: backend

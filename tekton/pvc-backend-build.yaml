@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backend-build-pvc
+  namespace: team5
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

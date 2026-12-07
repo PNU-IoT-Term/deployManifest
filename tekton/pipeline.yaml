@@ -58,6 +58,8 @@ spec:
           value: $(params.GIT_URL)
         - name: REVISION
           value: $(params.GIT_REVISION)
+        - name: DELETE_EXISTING
+          value: "true"
       workspaces:
         - name: output
           workspace: source

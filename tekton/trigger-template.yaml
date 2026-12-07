@@ -39,13 +39,8 @@ spec:
             value: $(tt.params.image-tag)
         workspaces:
           - name: source
-            volumeClaimTemplate:
-              spec:
-                accessModes:
-                  - ReadWriteOnce
-                resources:
-                  requests:
-                    storage: 2Gi
+            persistentVolumeClaim:
+              claimName: $(tt.params.app-name)-build-pvc
           - name: gitops-source
             emptyDir: {}
           - name: git-auth

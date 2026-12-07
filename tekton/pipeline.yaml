@@ -1,0 +1,142 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: build-and-deploy
+  namespace: team5
+  labels:
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  params:
+    - name: APP_NAME
+      type: string
+      description: Target application directory under deployManifest/apps (e.g. backend, frontend)
+    - name: GIT_URL
+      type: string
+      description: Application source repository HTTPS URL
+    - name: GIT_REVISION
+      type: string
+      default: main
+      description: Application commit SHA or branch to build
+    - name: IMAGE_URL
+      type: string
+      description: Internal OpenShift registry image repository without tag
+    - name: IMAGE_TAG
+      type: string
+      description: Immutable image tag (7-char commit SHA)
+    - name: DOCKERFILE
+      type: string
+      default: ./Dockerfile
+    - name: TLS_VERIFY
+      type: string
+      default: "false"
+    - name: MANIFEST_REPO_URL
+      type: string
+      default: https://github.com/PNU-IoT-Term/deployManifest.git
+    - name: MANIFEST_BRANCH
+      type: string
+      default: main
+  workspaces:
+    - name: source
+      description: Build workspace shared between git-clone and buildah
+    - name: gitops-source
+      description: Ephemeral workspace for cloning and updating deployManifest
+    - name: git-auth
+      description: Secret workspace (.gitconfig, .git-credentials) for pushing to deployManifest
+  tasks:
+    - name: git-clone
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: git-clone
+          - name: namespace
+            value: openshift-pipelines
+      params:
+        - name: URL
+          value: $(params.GIT_URL)
+        - name: REVISION
+          value: $(params.GIT_REVISION)
+      workspaces:
+        - name: output
+          workspace: source
+
+    - name: buildah
+      runAfter:
+        - git-clone
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: buildah
+          - name: namespace
+            value: openshift-pipelines
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE_URL):$(params.IMAGE_TAG)
+        - name: DOCKERFILE
+          value: $(params.DOCKERFILE)
+        - name: TLS_VERIFY
+          value: $(params.TLS_VERIFY)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: update-manifest
+      runAfter:
+        - buildah
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: git-cli
+          - name: namespace
+            value: openshift-pipelines
+      params:
+        - name: GIT_USER_NAME
+          value: tekton-ci-bot
+        - name: GIT_USER_EMAIL
+          value: tekton-ci-bot@users.noreply.github.com
+        - name: GIT_SCRIPT
+          value: |
+            set -eu
+            APP_NAME="$(params.APP_NAME)"
+            IMAGE_URL="$(params.IMAGE_URL)"
+            IMAGE_TAG="$(params.IMAGE_TAG)"
+            MANIFEST_REPO_URL="$(params.MANIFEST_REPO_URL)"
+            MANIFEST_BRANCH="$(params.MANIFEST_BRANCH)"
+            TARGET="apps/${APP_NAME}/deployment.yaml"
+            NEW_IMAGE="${IMAGE_URL}:${IMAGE_TAG}"
+
+            git clone --depth 1 --branch "${MANIFEST_BRANCH}" "${MANIFEST_REPO_URL}" .
+
+            if [ ! -f "${TARGET}" ]; then
+              echo "ERROR: manifest not found: ${TARGET}" >&2
+              exit 1
+            fi
+
+            sed -i -E "s|(image:[[:space:]]*)${IMAGE_URL}:[^[:space:]]+|\1${NEW_IMAGE}|g" "${TARGET}"
+
+            if ! grep -Fq "image: ${NEW_IMAGE}" "${TARGET}"; then
+              echo "ERROR: failed to update image to ${NEW_IMAGE} in ${TARGET}" >&2
+              exit 1
+            fi
+
+            if git diff --quiet -- "${TARGET}"; then
+              echo "No manifest changes required for ${NEW_IMAGE}"
+              exit 0
+            fi
+
+            git add "${TARGET}"
+            git commit -m "${APP_NAME} 배포 이미지 태그를 ${IMAGE_TAG}로 자동 업데이트"
+            git push origin "${MANIFEST_BRANCH}"
+      workspaces:
+        - name: source
+          workspace: gitops-source
+        - name: basic-auth
+          workspace: git-auth

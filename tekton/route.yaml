@@ -1,0 +1,18 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: el-github-listener
+  namespace: team5
+  labels:
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  to:
+    kind: Service
+    name: el-github-listener
+    weight: 100
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

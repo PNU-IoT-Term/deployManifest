@@ -1,0 +1,25 @@
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: github-listener
+  namespace: team5
+  labels:
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  serviceAccountName: pipeline
+  triggers:
+    - triggerRef: backend-main-push
+    - triggerRef: frontend-main-push
+  resources:
+    kubernetesResource:
+      spec:
+        template:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: 50m
+                    memory: 64Mi
+                  limits:
+                    cpu: 200m
+                    memory: 256Mi

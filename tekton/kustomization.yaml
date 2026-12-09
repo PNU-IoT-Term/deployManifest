@@ -4,10 +4,12 @@ namespace: team5
 resources:
   - pvc-backend-build.yaml
   - pvc-frontend-build.yaml
+  - pvc-log-api-build.yaml
   - pipeline.yaml
   - trigger-binding.yaml
   - trigger-template.yaml
   - trigger-backend.yaml
   - trigger-frontend.yaml
+  - trigger-log-api.yaml
   - eventlistener.yaml
   - route.yaml

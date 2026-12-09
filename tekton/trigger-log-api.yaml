@@ -1,0 +1,42 @@
+apiVersion: triggers.tekton.dev/v1beta1
+kind: Trigger
+metadata:
+  name: log-api-main-push
+  namespace: team5
+  labels:
+    app: log-api
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  interceptors:
+    - ref:
+        name: github
+        kind: ClusterInterceptor
+      params:
+        - name: secretRef
+          value:
+            secretName: github-webhook-secret
+            secretKey: secretToken
+        - name: eventTypes
+          value:
+            - push
+    - ref:
+        name: cel
+        kind: ClusterInterceptor
+      params:
+        - name: filter
+          value: >-
+            body.ref == 'refs/heads/main' &&
+            body.repository.full_name == 'PNU-IoT-Term/Backend_log' &&
+            (!has(body.deleted) || !body.deleted)
+        - name: overlays
+          value:
+            - key: short_sha
+              expression: body.after.truncate(7)
+  bindings:
+    - ref: github-push-binding
+    - name: app-name
+      value: log-api
+    - name: image-url
+      value: image-registry.openshift-image-registry.svc:5000/team5/log-api
+  template:
+    ref: build-and-deploy-template

@@ -10,6 +10,7 @@ spec:
   triggers:
     - triggerRef: backend-main-push
     - triggerRef: frontend-main-push
+    - triggerRef: log-api-main-push
   resources:
     kubernetesResource:
       spec:

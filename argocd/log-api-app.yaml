@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: log-api
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: team5
+  source:
+    repoURL: https://github.com/PNU-IoT-Term/deployManifest.git
+    targetRevision: main
+    path: apps/log-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team5
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

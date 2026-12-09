@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - frontend-app.yaml
   - backend-app.yaml
+  - log-api-app.yaml

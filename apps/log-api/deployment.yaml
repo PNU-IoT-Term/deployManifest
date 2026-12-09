@@ -32,7 +32,7 @@ spec:
       containers:
         - name: log-api
           # Updated automatically by Tekton build-and-deploy pipeline on Backend_log main push.
-          image: image-registry.openshift-image-registry.svc:5000/team5/log-api:CHANGE-ME
+          image: image-registry.openshift-image-registry.svc:5000/team5/log-api:b032ea5
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:

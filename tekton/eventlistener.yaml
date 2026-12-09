@@ -9,6 +9,7 @@ spec:
   serviceAccountName: pipeline
   triggers:
     - triggerRef: backend-main-push
+    - triggerRef: frontend-main-push
   resources:
     kubernetesResource:
       spec:

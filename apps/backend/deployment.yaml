@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: image-registry.openshift-image-registry.svc:5000/team5/backend:be4246d
+          image: image-registry.openshift-image-registry.svc:5000/team5/backend:add9619
           imagePullPolicy: IfNotPresent
           env:
             - name: PORT

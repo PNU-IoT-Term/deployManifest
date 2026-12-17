@@ -1,5 +1,5 @@
-# Scraped by user workload monitoring (openshift-user-workload-monitoring).
-# Currently excluded from kustomization.yaml; include once UWM & AppProject support are verified.
+# Scraped by OpenShift User Workload Monitoring (openshift-user-workload-monitoring).
+# /metrics is exposed only on the ClusterIP Service, never on the external Route.
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:

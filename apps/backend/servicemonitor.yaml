@@ -1,0 +1,20 @@
+# Scraped by OpenShift User Workload Monitoring (openshift-user-workload-monitoring).
+# /metrics is exposed only on the ClusterIP Service, never on the external Route (/api).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backend
+  namespace: team5
+  labels:
+    app: backend
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: pnu-iot-term
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scheme: http

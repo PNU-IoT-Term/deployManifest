@@ -25,5 +25,5 @@ data:
   PROM_URL: "https://thanos-querier.openshift-monitoring.svc:9092"
   UPSTREAM_TIMEOUT: 15s
 
-  # Initial integration mode (none); switch to jwt with log-api-jwt Secret once auth integration is ready.
-  AUTH_MODE: none
+  # Enforce admin JWT verification using the shared auth-jwt-secret referenced in deployment.yaml.
+  AUTH_MODE: jwt

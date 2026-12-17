@@ -40,13 +40,11 @@ spec:
           env:
             - name: PORT
               value: "8080"
-          # For AUTH_MODE=jwt, reuse the shared auth-jwt-secret and uncomment:
-          #   oc create secret generic auth-jwt-secret -n team5 --from-literal=JWT_SECRET=<32+ bytes>
-          # - name: JWT_SECRET
-          #   valueFrom:
-          #     secretKeyRef:
-          #       name: auth-jwt-secret
-          #       key: JWT_SECRET
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: auth-jwt-secret
+                  key: JWT_SECRET
           ports:
             - name: http
               containerPort: 8080

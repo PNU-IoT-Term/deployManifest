@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: image-registry.openshift-image-registry.svc:5000/team5/frontend:12f23a8
+          image: image-registry.openshift-image-registry.svc:5000/team5/frontend:7bc7727
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

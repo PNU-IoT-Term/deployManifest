@@ -7,7 +7,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - route.yaml
-  # Excluded initially (S1): enable after confirming User Workload Monitoring & Argo CD AppProject support.
-  # - servicemonitor.yaml
+  - servicemonitor.yaml
   # Note (R1): RoleBindings for log-api are managed outside Argo CD at infra/prereqs/log-api-rbac.yaml
   # to avoid RBAC privilege-escalation rejections during Argo CD sync.

@@ -26,6 +26,10 @@ spec:
     - name: DOCKERFILE
       type: string
       default: ./Dockerfile
+    - name: BUILD_EXTRA_ARGS
+      type: string
+      default: ""
+      description: Optional extra arguments passed to buildah bud (e.g. --build-arg=KEY=VAL)
     - name: TLS_VERIFY
       type: string
       default: "false"
@@ -81,6 +85,8 @@ spec:
           value: $(params.IMAGE_URL):$(params.IMAGE_TAG)
         - name: DOCKERFILE
           value: $(params.DOCKERFILE)
+        - name: BUILD_EXTRA_ARGS
+          value: $(params.BUILD_EXTRA_ARGS)
         - name: TLS_VERIFY
           value: $(params.TLS_VERIFY)
       workspaces:

@@ -54,6 +54,30 @@ spec:
                   name: backend-github-oauth
                   key: GITHUB_CLIENT_SECRET
                   optional: true
+            # Shared HS256 JWT signing secret (required, >= 32 bytes; shared with log-api).
+            # Create in team5:
+            #   oc create secret generic auth-jwt-secret -n team5 --from-literal=JWT_SECRET=<32+ bytes>
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: auth-jwt-secret
+                  key: JWT_SECRET
+            # Optional one-time initial admin seed credentials (safe to delete after first boot).
+            # Create in team5:
+            #   oc create secret generic backend-admin-bootstrap -n team5 \
+            #     --from-literal=ADMIN_EMAIL=<email> --from-literal=ADMIN_PASSWORD=<password>
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: backend-admin-bootstrap
+                  key: ADMIN_EMAIL
+                  optional: true
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-admin-bootstrap
+                  key: ADMIN_PASSWORD
+                  optional: true
           ports:
             - name: http
               containerPort: 8080

@@ -12,6 +12,8 @@ spec:
     - name: git-revision
     - name: image-url
     - name: image-tag
+    - name: build-extra-args
+      default: ""
   resourcetemplates:
     - apiVersion: tekton.dev/v1
       kind: PipelineRun
@@ -37,6 +39,8 @@ spec:
             value: $(tt.params.image-url)
           - name: IMAGE_TAG
             value: $(tt.params.image-tag)
+          - name: BUILD_EXTRA_ARGS
+            value: $(tt.params.build-extra-args)
         workspaces:
           - name: source
             persistentVolumeClaim:

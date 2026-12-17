@@ -38,5 +38,7 @@ spec:
       value: frontend
     - name: image-url
       value: image-registry.openshift-image-registry.svc:5000/team5/frontend
+    - name: build-extra-args
+      value: "--build-arg=VITE_USE_MOCK_LOGS=false --build-arg=VITE_USE_MOCK_METRICS=false"
   template:
     ref: build-and-deploy-template

@@ -38,6 +38,22 @@ spec:
               value: "8080"
             - name: DB_PATH
               value: /var/lib/postmortem/postmortem.db
+            # GitHub OAuth credentials (optional so backend stays up before the Secret is created).
+            # Create in team5:
+            #   oc create secret generic backend-github-oauth -n team5 \
+            #     --from-literal=GITHUB_CLIENT_ID=<id> --from-literal=GITHUB_CLIENT_SECRET=<secret>
+            - name: GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: backend-github-oauth
+                  key: GITHUB_CLIENT_ID
+                  optional: true
+            - name: GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: backend-github-oauth
+                  key: GITHUB_CLIENT_SECRET
+                  optional: true
           ports:
             - name: http
               containerPort: 8080
